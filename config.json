@@ -2,7 +2,7 @@
   "lease": {
     "defaultTtlMs": 900000,
     "maxTtlMs": 14400000,
-    "maxPerRequester": 3,
+    "maxPerRequester": 1,
     "identity": {
       "ios": "reusable",
       "android": "reusable"
@@ -23,14 +23,14 @@
     "strategy": "resource",
     "config": {
       "limits": {
-        "maxRunning": 12,
+        "maxRunning": 4,
         "ios": {
-          "maxDevices": 9,
-          "maxRunning": 9
+          "maxDevices": 4,
+          "maxRunning": 4
         },
         "android": {
-          "maxDevices": 3,
-          "maxRunning": 3
+          "maxDevices": 1,
+          "maxRunning": 1
         }
       },
       "ramBudget": {
