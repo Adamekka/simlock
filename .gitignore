@@ -18,3 +18,6 @@ logs/
 
 # Simulator and emulator data.
 devices/
+
+# macOS Finder metadata.
+.DS_Store
