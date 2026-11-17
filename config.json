@@ -42,7 +42,7 @@
     }
   },
   "warmPool": {
-    "enabled": true,
+    "enabled": false,
     "learn": true,
     "reserveRunning": {
       "ios": 0,
