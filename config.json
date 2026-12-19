@@ -91,6 +91,9 @@
       "bootTimeoutMs": 600000,
       "categories": [
         "other"
+      ],
+      "exclude": [
+        "com.apple.amsengagementd"
       ]
     }
   },
