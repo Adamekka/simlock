@@ -2,9 +2,28 @@
 
 Ordinary slim leases disable `com.apple.mobileassetd` through the `other` category and `com.apple.amsengagementd` through `ios.slim.exclude`. This limits model and media downloads while leaving the shared background transfer service (`nsurlsessiond`) available to apps.
 
-Add `--needs storekit` to a slim lease to enable the Apple Media Services dependency for purchase tests. Use `--mode full` when a test needs the full set of services. Both can generate background traffic.
+On iOS 18.5 or newer, full leases disable only `com.apple.mobileassetd`, which downloads Siri and other model assets. Every other service stays on. Simlock has no setting for this, so the installed patch adds it. Older iOS versions ignore these settings, so their leases are always full and can still download assets.
 
-Simlock creates and settles templates outside slim mode. The Fish updater applies `patches/simlock-ios-seeds.patch` to the Bun installation so both download services are disabled on temporary template devices. Their overrides stay separate from the settings applied to each lease.
+Add `--needs storekit` to a slim lease to enable the Apple Media Services dependency for purchase tests. Use `--mode full` when a test needs every service except asset downloads. Both can still download media.
+
+For a test that needs downloaded assets, use `--mode slim --except other`. On iOS 18.5 or newer, it is the only lease that downloads them.
+
+Simlock creates and settles templates outside slim mode. The installed patch also disables both download services on temporary template devices. Their overrides stay separate from the settings applied to each lease.
+
+## Test copies made by Xcode
+
+When a scheme has `parallelizable = "YES"`, `xcodebuild` runs the tests on a new copy of the leased simulator. It keeps the copy in `~/Library/Developer/XCTestDevices` and deletes it after the run. The settings above belong to one simulator, so the copy starts without them and downloads assets again. Simlock cannot see the copy, so it does not count toward the limit on running simulators.
+
+Prevent the copy instead of changing its settings:
+
+- In the scheme, set `parallelizable = "NO"` or leave the attribute out. Without it, Xcode uses "Swift Testing only", which still runs tests side by side inside the leased simulator. That is faster, but tests with short deadlines can time out on a busy Mac. Use `NO` for those.
+- If the scheme still says `YES`, add `-parallel-testing-enabled NO` to every test command, `-xctestrun` runs included. This also makes Swift Testing run one test at a time. The installed patch adds this rule to `simlock instructions`.
+
+Do not set `IDEMaxParallelTestingSimulators` to 1 for this. Passing it to `xcodebuild` in Xcode 27.3 crashed the test run.
+
+## Maintenance
+
+The Fish updater applies `patches/simlock-ios-seeds.patch` to the Bun installation.
 
 After changing these settings or the installed patch, wait for leases and queued requests to clear, then run `simlock daemon restart`.
 
@@ -12,4 +31,6 @@ The overrides prevent new requests from these services. If an older template alr
 
 ## Known gaps
 
-If another Mac still has the model-only patch on the same Simlock version, the Fish updater reports a patch conflict. It leaves local changes intact because it cannot assume they are safe to overwrite. After checking for local edits, reinstall a clean copy of Simlock and run the Fish updater again.
+A baseline saved from a `--mode slim --except other --needs storekit` lease no longer downloads assets when leased. Nothing is left to turn off in that lease, so Simlock saves the baseline as full. The combination is too unlikely to justify more patch code. Lease without the baseline when a test needs assets.
+
+If another Mac still has an earlier version of the patch on the same Simlock version, the Fish updater reports a patch conflict. It leaves local changes intact because it cannot assume they are safe to overwrite. After checking for local edits, reinstall a clean copy of Simlock and run the Fish updater again.
