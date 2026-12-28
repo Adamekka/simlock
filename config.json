@@ -89,11 +89,53 @@
     "defaultModels": {},
     "slim": {
       "bootTimeoutMs": 600000,
-      "categories": [
-        "other"
+      "except": [
+        "widgets",
+        "siri",
+        "search",
+        "pim",
+        "web",
+        "family",
+        "health",
+        "photos",
+        "apps",
+        "messaging",
+        "connectivity",
+        "telemetry",
+        "mdm"
       ],
-      "exclude": [
-        "com.apple.amsengagementd"
+      "keep": [
+        "com.apple.SecureBackupDaemon",
+        "com.apple.TrustedPeersHelper",
+        "com.apple.akd",
+        "com.apple.amsaccountsd",
+        "com.apple.amsondevicestoraged",
+        "com.apple.appleaccountd",
+        "com.apple.appleaccounttransparencyd",
+        "com.apple.appleidsetupd",
+        "com.apple.appstorecomponentsd",
+        "com.apple.appstored",
+        "com.apple.apsd",
+        "com.apple.assetsubscriptiond",
+        "com.apple.bird",
+        "com.apple.cdpd",
+        "com.apple.ckdiscretionaryd",
+        "com.apple.cloudd",
+        "com.apple.cloudphotod",
+        "com.apple.cloudsettingssyncagent",
+        "com.apple.communicationtrustd",
+        "com.apple.financed",
+        "com.apple.icloudmailagent",
+        "com.apple.icloudsubscriptionoptimizerd",
+        "com.apple.itunescloudd",
+        "com.apple.itunesstored",
+        "com.apple.musicd",
+        "com.apple.passd",
+        "com.apple.protectedcloudstorage.protectedcloudkeysyncing",
+        "com.apple.sosd",
+        "com.apple.storekitd",
+        "com.apple.syncdefaultsd",
+        "com.apple.videosubscriptionsd"
       ]
     }
   },

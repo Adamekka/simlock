@@ -1,6 +1,11 @@
 # iOS background downloads
 
-Ordinary slim leases disable `com.apple.mobileassetd` through the `other` category and `com.apple.amsengagementd` through `ios.slim.exclude`. This limits model and media downloads while leaving the shared background transfer service (`nsurlsessiond`) available to apps.
+Ordinary slim leases disable `com.apple.mobileassetd` and `com.apple.amsengagementd`. This limits model and media downloads while leaving the shared background transfer service (`nsurlsessiond`) available to apps.
+
+- `com.apple.mobileassetd` is off through the `other` category.
+- `com.apple.amsengagementd` belongs to the `store` and `icloud` categories. `ios.slim.exclude` can't turn off a service in a category that stays on, so `ios.slim.except` leaves both categories out and `ios.slim.keep` lists every other service in them.
+
+Simlock's lease hint and catalog show only category names, so they list `icloud` and `store` as off. The installed patch explains this in `simlock instructions`.
 
 On iOS 18.5 or newer, full leases disable only `com.apple.mobileassetd`, which downloads Siri and other model assets. Every other service stays on. Simlock has no setting for this, so the installed patch adds it. Older iOS versions ignore these settings, so their leases are always full and can still download assets.
 
@@ -24,6 +29,8 @@ Do not set `IDEMaxParallelTestingSimulators` to 1 for this. Passing it to `xcode
 ## Maintenance
 
 The Fish updater applies `patches/simlock-ios-seeds.patch` to the Bun installation.
+
+Slim leases turn off every service in Simlock's categories unless `ios.slim.except` names its category or `ios.slim.keep` names the service. Simlock gives no warning when an update adds a category, or adds a service to `store`, `icloud` or `other`. After an update, compare both settings with `simslim profiles` and `simslim profiles <category>`, and remove services from `ios.slim.keep` that are no longer listed. The program is in Simlock's `dist/vendor/simslim` folder.
 
 After changing these settings or the installed patch, wait for leases and queued requests to clear, then run `simlock daemon restart`.
 
